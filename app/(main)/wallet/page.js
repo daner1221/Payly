@@ -108,8 +108,8 @@ export default function WalletTransactionsPage() {
       }
     }
 
-    // Accurate net balance: wallet top-ups + all completed received - all completed sent
-    const liveBalance = baseBalance + totalReceived - totalSpent;
+    // Authoritative wallet balance from MongoDB (/api/wallet)
+    const liveBalance = baseBalance;
 
     return {
       liveBalance,

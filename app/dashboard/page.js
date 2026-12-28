@@ -181,7 +181,7 @@ const Home = () => {
     return {
       received,
       sent,
-      balance: walletTopUpBalance + received - sent,
+      balance: walletTopUpBalance,
     };
   }, [allTransactions, walletTopUpBalance]);
 
