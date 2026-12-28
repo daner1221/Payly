@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getToken } from "next-auth/jwt";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import mongoose from "mongoose";
 import connectDB from "@/db/connectDb";
 import User from "@/models/users";
@@ -13,12 +14,10 @@ function escapeRegex(value) {
 
 export async function GET(request) {
   try {
-    const token = await getToken({
-      req: request,
-      secret: process.env.NEXTAUTH_SECRET,
-    });
+    const session = await getServerSession(authOptions);
+    const email = session?.user?.email?.trim().toLowerCase();
 
-    if (!token?.email) {
+    if (!email) {
       return NextResponse.json(
         { error: "Please sign in to continue." },
         { status: 401 }
@@ -27,7 +26,7 @@ export async function GET(request) {
 
     await connectDB();
 
-    const currentUser = await User.findOne({ email: token.email })
+    const currentUser = await User.findOne({ email })
       .select("_id email username")
       .lean();
 
