@@ -131,10 +131,22 @@ export async function verifyPayment(orderId, paymentId, signature) {
     return { success: true, alreadyCompleted: true };
   }
 
+  const amount = Number(payment.amount) || 0;
+
   // Credit the recipient's walletBalance in MongoDB
   await User.findByIdAndUpdate(payment.userId, {
-    $inc: { walletBalance: Number(payment.amount) || 0 },
+    $inc: { walletBalance: amount },
   });
+
+  // Deduct from the sender's walletBalance when sending to another user
+  if (
+    payment.senderId &&
+    payment.senderId.toString() !== payment.userId.toString()
+  ) {
+    await User.findByIdAndUpdate(payment.senderId, {
+      $inc: { walletBalance: -amount },
+    });
+  }
 
   return { success: true, creditedAmount: payment.amount };
 }
