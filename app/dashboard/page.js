@@ -806,7 +806,7 @@ const Home = () => {
             href="/security"
             className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center sm:justify-start text-sm font-semibold text-emerald-600 hover:text-emerald-700 bg-white sm:bg-transparent border border-emerald-200 sm:border-0 rounded-xl px-4 py-2 sm:p-0 whitespace-nowrap transition"
           >
-            Security setting →
+            Security settings →
           </Link>
         </div>
 
