@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getToken } from "next-auth/jwt";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import connectDB from "@/db/connectDb";
 import User from "@/models/users";
 
@@ -13,19 +14,15 @@ function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-async function getAuthenticatedEmail(request) {
-  const token = await getToken({
-    req: request,
-    secret: process.env.NEXTAUTH_SECRET,
-  });
-
-  return token?.email || null;
+async function getAuthenticatedEmail() {
+  const session = await getServerSession(authOptions);
+  return session?.user?.email?.trim().toLowerCase() || null;
 }
 
 // GET /api/profile OR GET /api/profile?checkUsername=handle
 export async function GET(request) {
   try {
-    const email = await getAuthenticatedEmail(request);
+    const email = await getAuthenticatedEmail();
 
     if (!email) {
       return NextResponse.json(
@@ -91,7 +88,7 @@ export async function GET(request) {
 // PATCH /api/profile
 export async function PATCH(request) {
   try {
-    const email = await getAuthenticatedEmail(request);
+    const email = await getAuthenticatedEmail();
 
     if (!email) {
       return NextResponse.json(

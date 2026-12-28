@@ -216,6 +216,12 @@ export default function EditProfilePage() {
         );
         const data = await res.json();
 
+        if (!res.ok) {
+          setHandleStatus("idle");
+          setHandleHint(data.error || "Unable to verify Payly ID right now.");
+          return;
+        }
+
         if (data.available) {
           setHandleStatus("available");
           setHandleHint(`@${clean} is available for payments`);
@@ -367,23 +373,15 @@ export default function EditProfilePage() {
       setHandleStatus("idle");
       setHandleHint("");
 
-      // Sync ONLY name to NextAuth cookie so HTTP 431 never occurs
+      // Sync name & username to NextAuth cookie so HTTP 431 never occurs
       await update({
         name: data.user.name,
-      });
-
-
-
-      // Inside handleSubmit after PATCH succeeds:
-      await update({
-        name: data.user.name,
+        username: data.user.username,
       });
 
       // Immediately notify Dashboard, Navbar, and other components
       broadcastProfileUpdate(data.user);
       router.refresh();
-
-      setMessage("Your Payly profile has been updated.");
 
       setMessage("Profile saved! Your updated details are now live.");
     } catch (err) {
